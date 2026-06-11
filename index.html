@@ -1,310 +1,120 @@
 <!DOCTYPE html>
-
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>225シミュレーター V18</title>
+    <title>225シミュレーター V19</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #0d0f14;
-            --surface: #161921;
-            --surface2: #1e2230;
-            --border: #2a2f3f;
-            --accent: #00e5a0;
-            --accent2: #ff4d6d;
-            --accent3: #4d9fff;
-            --text: #e8ecf4;
-            --text-dim: #7a8099;
-            --gold: #f0b429;
-            --radius: 12px;
+            --bg: #0d0f14; --surface: #161921; --surface2: #1e2230;
+            --border: #2a2f3f; --accent: #00e5a0; --accent2: #ff4d6d;
+            --accent3: #4d9fff; --text: #e8ecf4; --text-dim: #7a8099;
+            --gold: #f0b429; --radius: 12px;
         }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 12px; padding-bottom: 40px; }
 
-```
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .header h1 { font-size: 15px; font-weight: 900; color: var(--gold); letter-spacing: 0.03em; }
+        .header h1 span { color: var(--text-dim); font-weight: 400; font-size: 11px; margin-left: 6px; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: 0.3s; }
+        .status-dot.saved { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
 
-    body {
-        font-family: 'Noto Sans JP', sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        min-height: 100vh;
-        padding: 12px;
-        padding-bottom: 24px;
-    }
+        .set-tabs-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; margin-bottom: 10px; }
+        .set-tabs-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
+        .set-tabs { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+        .set-tabs::-webkit-scrollbar { height: 2px; }
+        .set-tabs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+        .set-tab { flex-shrink: 0; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; cursor: pointer; transition: 0.15s; text-align: center; min-width: 64px; }
+        .set-tab.active { background: var(--accent); border-color: var(--accent); }
+        .set-tab-num { font-size: 9px; color: var(--text-dim); margin-bottom: 2px; font-family: 'JetBrains Mono', monospace; }
+        .set-tab.active .set-tab-num { color: #005533; }
+        .set-tab-name { font-size: 11px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80px; }
+        .set-tab.active .set-tab-name { color: #001a13; }
+        .set-name-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+        .set-name-row input { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; font-family: 'Noto Sans JP', sans-serif; padding: 7px 10px; }
+        .set-name-row input:focus { outline: none; border-color: var(--accent); }
+        .set-name-row button { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text-dim); font-size: 11px; padding: 7px 10px; cursor: pointer; white-space: nowrap; font-family: 'Noto Sans JP', sans-serif; }
 
-    .header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 14px;
-        padding: 0 2px;
-    }
-    .header h1 {
-        font-size: 15px;
-        font-weight: 900;
-        letter-spacing: 0.03em;
-        color: var(--gold);
-    }
-    .header h1 span { color: var(--text-dim); font-weight: 400; font-size: 11px; margin-left: 6px; }
-    .status-dot {
-        width: 8px; height: 8px; border-radius: 50%;
-        background: var(--border); transition: 0.3s;
-    }
-    .status-dot.saved { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; }
+        .card-title { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px; }
 
-    .card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 14px;
-        margin-bottom: 10px;
-    }
-    .card-title {
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--text-dim);
-        margin-bottom: 10px;
-    }
+        .preset-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; align-items: center; }
+        .preset-grid label { font-size: 11px; color: var(--text-dim); }
+        .preset-grid select, .preset-grid input[type="number"] { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px; font-family: 'JetBrains Mono', monospace; padding: 8px 6px; text-align: center; -webkit-appearance: none; appearance: none; }
+        .preset-grid select:focus, .preset-grid input:focus { outline: none; border-color: var(--accent); }
 
-    .preset-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        gap: 8px;
-        align-items: center;
-    }
-    .preset-grid label { font-size: 11px; color: var(--text-dim); }
-    .preset-grid select,
-    .preset-grid input[type="number"] {
-        width: 100%;
-        background: var(--surface2);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        color: var(--text);
-        font-size: 14px;
-        font-family: 'JetBrains Mono', monospace;
-        padding: 8px 6px;
-        text-align: center;
-        -webkit-appearance: none;
-        appearance: none;
-    }
-    .preset-grid select:focus,
-    .preset-grid input:focus { outline: none; border-color: var(--accent); }
+        .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .result-box { background: var(--surface2); border-radius: 10px; padding: 12px; text-align: center; }
+        .result-label { font-size: 10px; color: var(--text-dim); margin-bottom: 4px; }
+        .result-value { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; }
+        .result-value.profit { color: var(--accent2); }
+        .result-value.loss { color: var(--accent3); }
 
-    .legs-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; min-width: 340px; }
-    thead th {
-        background: var(--surface2);
-        color: var(--text-dim);
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        padding: 7px 4px;
-        border-bottom: 1px solid var(--border);
-        text-align: center;
-    }
-    tbody tr { border-bottom: 1px solid var(--border); }
-    tbody tr:last-child { border-bottom: none; }
-    tbody td {
-        padding: 6px 3px;
-        text-align: center;
-        vertical-align: middle;
-    }
-    tbody td input[type="number"],
-    tbody td select {
-        width: 100%;
-        background: var(--surface2);
-        border: 1px solid transparent;
-        border-radius: 6px;
-        color: var(--text);
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 13px;
-        padding: 6px 2px;
-        text-align: center;
-        -webkit-appearance: none;
-        appearance: none;
-    }
-    tbody td input[type="number"]:focus,
-    tbody td select:focus {
-        outline: none;
-        border-color: var(--accent);
-        background: #1e3330;
-    }
-    tbody td input[type="checkbox"] {
-        width: 20px; height: 20px;
-        accent-color: var(--accent);
-        cursor: pointer;
-    }
+        .legs-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; min-width: 340px; }
+        thead th { background: var(--surface2); color: var(--text-dim); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 4px; border-bottom: 1px solid var(--border); text-align: center; }
+        tbody tr { border-bottom: 1px solid var(--border); }
+        tbody tr:last-child { border-bottom: none; }
+        tbody td { padding: 6px 3px; text-align: center; vertical-align: middle; }
+        tbody td input[type="number"], tbody td select { width: 100%; background: var(--surface2); border: 1px solid transparent; border-radius: 6px; color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 6px 2px; text-align: center; -webkit-appearance: none; appearance: none; }
+        tbody td input[type="number"]:focus, tbody td select:focus { outline: none; border-color: var(--accent); background: #1e3330; }
+        tbody td input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+        tbody tr.inactive { opacity: 0.35; }
 
-    tbody tr.inactive { opacity: 0.35; }
+        .batch-row { display: flex; gap: 6px; margin-bottom: 10px; }
+        .batch-row select { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 12px; padding: 6px 8px; -webkit-appearance: none; appearance: none; }
 
-    .batch-row {
-        display: flex;
-        gap: 6px;
-        margin-bottom: 10px;
-        flex-wrap: wrap;
-    }
-    .batch-row select {
-        flex: 1;
-        background: var(--surface2);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        color: var(--text);
-        font-size: 12px;
-        padding: 6px 8px;
-        -webkit-appearance: none;
-        appearance: none;
-    }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .btn { border: none; border-radius: 10px; padding: 11px 8px; font-size: 13px; font-weight: 700; font-family: 'Noto Sans JP', sans-serif; cursor: pointer; transition: opacity 0.15s, transform 0.1s; }
+        .btn:active { opacity: 0.75; transform: scale(0.97); }
+        .btn-save { background: var(--accent); color: #001a13; }
+        .btn-url  { background: var(--accent3); color: #001120; }
+        .btn-reset { background: var(--surface2); color: var(--text-dim); border: 1px solid var(--border); font-size: 11px; padding: 7px; }
 
-    .results-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-    }
-    .result-box {
-        background: var(--surface2);
-        border-radius: 10px;
-        padding: 12px;
-        text-align: center;
-    }
-    .result-label { font-size: 10px; color: var(--text-dim); margin-bottom: 4px; }
-    .result-value {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 18px;
-        font-weight: 700;
-    }
-    .result-value.profit { color: var(--accent2); }
-    .result-value.loss { color: var(--accent3); }
+        .url-box { display: none; background: #0e1e30; border: 1px solid var(--accent3); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+        .url-box p { font-size: 11px; color: var(--accent3); margin-bottom: 8px; font-weight: 700; }
+        .url-box-inner { display: flex; gap: 8px; align-items: stretch; }
+        .url-box textarea { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 10px; padding: 8px; resize: none; height: 40px; word-break: break-all; font-family: 'JetBrains Mono', monospace; }
+        .url-box button { background: var(--accent); color: #001a13; border: none; border-radius: 6px; font-size: 12px; font-weight: 700; padding: 0 14px; cursor: pointer; white-space: nowrap; }
 
-    .chart-container {
-        position: relative;
-        height: 280px;
-        width: 100%;
-        touch-action: pan-y;
-    }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .chart-header span { font-size: 10px; color: var(--text-dim); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+        .chart-container { position: relative; height: 280px; width: 100%; touch-action: pan-y; }
 
-    .btn-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        margin-bottom: 10px;
-    }
-    .btn {
-        border: none;
-        border-radius: 10px;
-        padding: 11px 8px;
-        font-size: 13px;
-        font-weight: 700;
-        font-family: 'Noto Sans JP', sans-serif;
-        cursor: pointer;
-        letter-spacing: 0.02em;
-        transition: opacity 0.15s, transform 0.1s;
-    }
-    .btn:active { opacity: 0.75; transform: scale(0.97); }
-    .btn-save { background: var(--accent); color: #001a13; }
-    .btn-url  { background: var(--accent3); color: #001120; }
-    .btn-reset { background: var(--surface2); color: var(--text-dim); border: 1px solid var(--border); font-size: 11px; padding: 7px; }
-
-    .url-box {
-        display: none;
-        background: #0e1e30;
-        border: 1px solid var(--accent3);
-        border-radius: 10px;
-        padding: 12px;
-        margin-bottom: 10px;
-    }
-    .url-box p { font-size: 11px; color: var(--accent3); margin-bottom: 8px; font-weight: 700; }
-    .url-box-inner { display: flex; gap: 8px; align-items: stretch; }
-    .url-box textarea {
-        flex: 1;
-        background: var(--surface2);
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        color: var(--text);
-        font-size: 10px;
-        padding: 8px;
-        resize: none;
-        height: 40px;
-        word-break: break-all;
-        font-family: 'JetBrains Mono', monospace;
-    }
-    .url-box button {
-        background: var(--accent);
-        color: #001a13;
-        border: none;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 700;
-        padding: 0 14px;
-        cursor: pointer;
-        white-space: nowrap;
-    }
-
-    .chart-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 8px;
-    }
-    .chart-header span { font-size: 10px; color: var(--text-dim); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-
-    ::-webkit-scrollbar { height: 3px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
-
-    #toast {
-        position: fixed;
-        bottom: 24px;
-        left: 50%;
-        transform: translateX(-50%) translateY(20px);
-        background: var(--accent);
-        color: #001a13;
-        font-size: 13px;
-        font-weight: 700;
-        padding: 10px 20px;
-        border-radius: 99px;
-        opacity: 0;
-        transition: opacity 0.25s, transform 0.25s;
-        pointer-events: none;
-        white-space: nowrap;
-        z-index: 999;
-    }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-</style>
-```
-
+        #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--accent); color: #001a13; font-size: 13px; font-weight: 700; padding: 10px 20px; border-radius: 99px; opacity: 0; transition: opacity 0.25s, transform 0.25s; pointer-events: none; white-space: nowrap; z-index: 999; }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        ::-webkit-scrollbar { height: 3px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+    </style>
 </head>
 <body>
 
 <div class="header">
-    <h1>225 シミュレーター <span>V18</span></h1>
+    <h1>225 シミュレーター <span>V19</span></h1>
     <div id="statusDot" class="status-dot"></div>
+</div>
+
+<div class="set-tabs-wrap">
+    <div class="set-tabs-label">📁 セット切り替え</div>
+    <div class="set-tabs" id="setTabs"></div>
+    <div class="set-name-row">
+        <input type="text" id="setNameInput" placeholder="セット名を入力..." maxlength="12">
+        <button onclick="saveSetName()">✏️ 名前変更</button>
+    </div>
 </div>
 
 <div class="card">
     <div class="card-title">⚡ 自動セット</div>
     <div class="preset-grid">
-        <div>
-            <label>種別</label>
-            <select id="presetType" onchange="applyPreset()">
-                <option value="call">コール</option>
-                <option value="put" selected>プット</option>
-            </select>
-        </div>
-        <div>
-            <label>中央値</label>
-            <input type="number" id="presetCenter" value="53000" step="125" oninput="applyPreset()">
-        </div>
-        <div>
-            <label>幅</label>
-            <input type="number" id="presetWidth" value="1000" step="125" oninput="applyPreset()">
-        </div>
+        <div><label>種別</label><select id="presetType" onchange="applyPreset()"><option value="call">コール</option><option value="put" selected>プット</option></select></div>
+        <div><label>中央値</label><input type="number" id="presetCenter" value="53000" step="125" oninput="applyPreset()"></div>
+        <div><label>幅</label><input type="number" id="presetWidth" value="1000" step="125" oninput="applyPreset()"></div>
     </div>
 </div>
 
@@ -323,48 +133,23 @@
 
 <div class="card">
     <div class="results-grid">
-        <div class="result-box">
-            <div class="result-label">最大利益</div>
-            <div class="result-value profit" id="maxProfit">0</div>
-            <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">円</div>
-        </div>
-        <div class="result-box">
-            <div class="result-label">最大損失</div>
-            <div class="result-value loss" id="maxLoss">0</div>
-            <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">円</div>
-        </div>
+        <div class="result-box"><div class="result-label">最大利益</div><div class="result-value profit" id="maxProfit">0</div><div style="font-size:10px;color:var(--text-dim);margin-top:2px;">円</div></div>
+        <div class="result-box"><div class="result-label">最大損失</div><div class="result-value loss" id="maxLoss">0</div><div style="font-size:10px;color:var(--text-dim);margin-top:2px;">円</div></div>
     </div>
 </div>
 
 <div class="card">
     <div class="card-title">📋 ポジション入力</div>
     <div class="batch-row">
-        <select onchange="batchUpdate(this,'bs')">
-            <option value="">買/売 一括</option>
-            <option value="買">買</option>
-            <option value="売">売</option>
-        </select>
-        <select onchange="batchUpdate(this,'cp')">
-            <option value="">種別 一括</option>
-            <option value="コール">コール</option>
-            <option value="プット">プット</option>
-            <option value="先物">先物</option>
-        </select>
+        <select onchange="batchUpdate(this,'bs')"><option value="">買/売 一括</option><option value="買">買</option><option value="売">売</option></select>
+        <select onchange="batchUpdate(this,'cp')"><option value="">種別 一括</option><option value="コール">コール</option><option value="プット">プット</option><option value="先物">先物</option></select>
     </div>
     <div class="legs-wrap">
         <table>
-            <thead>
-                <tr>
-                    <th style="width:32px;">
-                        <input type="checkbox" id="masterCheck" onchange="toggleAll(this.checked)" style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer;">
-                    </th>
-                    <th>買/売</th>
-                    <th>種別</th>
-                    <th>行使/建値</th>
-                    <th>価格</th>
-                    <th>枚数</th>
-                </tr>
-            </thead>
+            <thead><tr>
+                <th style="width:32px;"><input type="checkbox" id="masterCheck" onchange="toggleAll(this.checked)" style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer;"></th>
+                <th>買/売</th><th>種別</th><th>行使/建値</th><th>価格</th><th>枚数</th>
+            </tr></thead>
             <tbody id="legsBody"></tbody>
         </table>
     </div>
@@ -375,343 +160,246 @@
         <span>📈 損益チャート</span>
         <button class="btn btn-reset" onclick="updateChart(true)">🔍 リセット</button>
     </div>
-    <div class="chart-container">
-        <canvas id="payoffChart"></canvas>
-    </div>
+    <div class="chart-container"><canvas id="payoffChart"></canvas></div>
 </div>
 
 <div id="toast"></div>
 
 <script>
-    const STORAGE_KEY = 'opSim_v18_data';
-    let lastCenter = 53000;
-    let chartInstance = null;
+const STORAGE_KEY = 'opSim_v19_sets';
+const NUM_SETS = 5;
+let currentSet = 0;
+let lastCenter = 53000;
+let chartInstance = null;
+let setsCache = null;       // メモリキャッシュ
+let saveTimer = null;       // debounce用
+let chartTimer = null;      // chart debounce用
 
-    function showToast(msg) {
-        const t = document.getElementById('toast');
-        t.textContent = msg;
-        t.classList.add('show');
-        setTimeout(() => t.classList.remove('show'), 2000);
-    }
-
-    function saveState() {
-        const legs = [];
-        for (let i = 0; i < 4; i++) {
-            legs.push({
-                active:  document.getElementById(`a${i}`).checked,
-                bs:      document.getElementById(`bs${i}`).value,
-                cp:      document.getElementById(`cp${i}`).value,
-                strike:  parseFloat(document.getElementById(`k${i}`).value) || 0,
-                premium: parseFloat(document.getElementById(`p${i}`).value) || 0,
-                qty:     parseFloat(document.getElementById(`q${i}`).value) || 0
-            });
-        }
-        const state = {
-            preset: {
-                type:   document.getElementById('presetType').value,
-                center: document.getElementById('presetCenter').value,
-                width:  document.getElementById('presetWidth').value
-            },
-            legs, lastCenter
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        const dot = document.getElementById('statusDot');
-        if (dot) { dot.classList.add('saved'); setTimeout(() => dot.classList.remove('saved'), 500); }
-    }
-
-    function loadState() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const dataParam = urlParams.get('d');
-        let saved;
-        if (dataParam) { try { saved = decodeURIComponent(atob(dataParam)); } catch(e) {} }
-        else { saved = localStorage.getItem(STORAGE_KEY); }
-
-        if (saved) {
-            try {
-                const data = JSON.parse(saved);
-                renderTable(data.legs);
-                if (data.preset) {
-                    document.getElementById('presetType').value   = data.preset.type;
-                    document.getElementById('presetCenter').value = data.preset.center;
-                    document.getElementById('presetWidth').value  = data.preset.width;
-                    lastCenter = parseFloat(data.preset.center) || 53000;
-                }
-            } catch(e) { renderDefault(); }
-        } else { renderDefault(); }
-    }
-
-    function renderDefault() {
-        renderTable([
+function defaultSet(i) {
+    return {
+        name: `セット${i + 1}`,
+        preset: { type: 'put', center: 53000, width: 1000 },
+        legs: [
             { active: true,  bs: '売', cp: '先物',  strike: 59500, premium: 0,   qty: 0.3 },
             { active: true,  bs: '売', cp: 'プット', strike: 58000, premium: 500, qty: 1 },
             { active: false, bs: '買', cp: 'プット', strike: 50000, premium: 0,   qty: 1 },
             { active: false, bs: '買', cp: 'プット', strike: 50000, premium: 0,   qty: 1 }
-        ]);
+        ]
+    };
+}
+
+function loadAllSets() {
+    if (setsCache) return setsCache;
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) { try { setsCache = JSON.parse(saved); return setsCache; } catch(e) {} }
+    setsCache = Array.from({ length: NUM_SETS }, (_, i) => defaultSet(i));
+    return setsCache;
+}
+
+function getCurrentSetData() {
+    const sets = loadAllSets();
+    const legs = [];
+    for (let i = 0; i < 4; i++) {
+        const cb = document.getElementById(`a${i}`);
+        if (!cb) continue;
+        legs.push({ active: cb.checked, bs: document.getElementById(`bs${i}`).value, cp: document.getElementById(`cp${i}`).value, strike: parseFloat(document.getElementById(`k${i}`).value)||0, premium: parseFloat(document.getElementById(`p${i}`).value)||0, qty: parseFloat(document.getElementById(`q${i}`).value)||0 });
     }
+    return { name: sets[currentSet].name, preset: { type: document.getElementById('presetType').value, center: document.getElementById('presetCenter').value, width: document.getElementById('presetWidth').value }, legs };
+}
 
-    function renderTable(legs) {
-        const tbody = document.getElementById('legsBody');
-        tbody.innerHTML = '';
-        legs.forEach((leg, i) => {
-            const tr = document.createElement('tr');
-            if (!leg.active) tr.classList.add('inactive');
-            tr.innerHTML = `
-                <td><input type="checkbox" id="a${i}" ${leg.active ? 'checked' : ''} onchange="onCheck(${i})"></td>
-                <td><select id="bs${i}" onchange="updateChart()">
-                    <option value="買" ${leg.bs==='買'?'selected':''}>買</option>
-                    <option value="売" ${leg.bs==='売'?'selected':''}>売</option>
-                </select></td>
-                <td><select id="cp${i}" onchange="updateChart()">
-                    <option value="コール" ${leg.cp==='コール'?'selected':''}>C</option>
-                    <option value="プット" ${leg.cp==='プット'?'selected':''}>P</option>
-                    <option value="先物"   ${leg.cp==='先物'?'selected':''}>先物</option>
-                </select></td>
-                <td><input type="number" id="k${i}" value="${leg.strike}"  step="125"  oninput="updateChart()"></td>
-                <td><input type="number" id="p${i}" value="${leg.premium}" step="0.5"  oninput="updateChart()"></td>
-                <td><input type="number" id="q${i}" value="${leg.qty}"     min="0.1" step="0.1" oninput="updateChart()"></td>
-            `;
-            tbody.appendChild(tr);
-        });
+function persistSets(sets) {
+    setsCache = sets;
+    // debounce: 800ms後にlocalStorageへ書き込み
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sets));
+        const dot = document.getElementById('statusDot');
+        if (dot) { dot.classList.add('saved'); setTimeout(() => dot.classList.remove('saved'), 500); }
+    }, 800);
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function renderTabs() {
+    const sets = loadAllSets();
+    const wrap = document.getElementById('setTabs');
+    wrap.innerHTML = '';
+    sets.forEach((set, i) => {
+        const div = document.createElement('div');
+        div.className = 'set-tab' + (i === currentSet ? ' active' : '');
+        div.innerHTML = `<div class="set-tab-num">SET ${i+1}</div><div class="set-tab-name">${set.name}</div>`;
+        div.onclick = () => switchSet(i);
+        wrap.appendChild(div);
+    });
+    document.getElementById('setNameInput').value = sets[currentSet].name;
+}
+
+function switchSet(idx) {
+    if (idx === currentSet) return;
+    const sets = loadAllSets();
+    sets[currentSet] = getCurrentSetData();
+    setsCache = sets;
+    currentSet = idx;
+    clearTimeout(saveTimer);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(sets));
+    loadSet(sets[idx]);
+    renderTabs();
+}
+
+function loadSet(set) {
+    if (set.preset) {
+        document.getElementById('presetType').value   = set.preset.type || 'put';
+        document.getElementById('presetCenter').value = set.preset.center || 53000;
+        document.getElementById('presetWidth').value  = set.preset.width || 1000;
+        lastCenter = parseFloat(set.preset.center) || 53000;
     }
-
-    function onCheck(i) {
-        const tr = document.getElementById(`a${i}`).closest('tr');
-        tr.classList.toggle('inactive', !document.getElementById(`a${i}`).checked);
-        updateChart();
-    }
-
-    function downloadApp() {
-        const html = document.documentElement.outerHTML;
-        const blob = new Blob([html], { type: 'text/html' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = '225シミュレーター_V18.html';
-        a.click();
-        showToast('💾 PCに保存しました！');
-    }
-
-    function exportToUrl() {
-        saveState();
-        const saved = localStorage.getItem(STORAGE_KEY);
-        const b64 = btoa(encodeURIComponent(saved));
-        const baseUrl = window.location.href.split('?')[0];
-        const newUrl = baseUrl + '?d=' + b64;
-        try { window.history.replaceState({ path: newUrl }, '', newUrl); } catch(e) {}
-        document.getElementById('generatedUrl').value = newUrl;
-        document.getElementById('urlOutputArea').style.display = 'block';
-    }
-
-    function copyUrl() {
-        const urlInput = document.getElementById('generatedUrl');
-        urlInput.focus(); urlInput.select(); urlInput.setSelectionRange(0, 99999);
-        try {
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(urlInput.value)
-                    .then(() => showToast('✅ コピーしました！'))
-                    .catch(() => { document.execCommand('copy'); showToast('✅ コピーしました！'); });
-            } else { document.execCommand('copy'); showToast('✅ コピーしました！'); }
-        } catch(e) { showToast('手動でコピーしてください'); }
-    }
-
-    function toggleAll(chk) {
-        for (let i = 0; i < 4; i++) {
-            document.getElementById(`a${i}`).checked = chk;
-            const tr = document.getElementById(`a${i}`).closest('tr');
-            tr.classList.toggle('inactive', !chk);
-        }
-        updateChart();
-    }
-
-    function batchUpdate(el, type) {
-        if (!el.value) return;
-        for (let i = 0; i < 4; i++) document.getElementById(`${type}${i}`).value = el.value;
-        el.selectedIndex = 0;
-        updateChart();
-    }
-
-    function applyPreset() {
-        const type   = document.getElementById('presetType').value;
-        const center = parseFloat(document.getElementById('presetCenter').value) || 0;
-        const width  = parseFloat(document.getElementById('presetWidth').value) || 0;
-        const cpStr  = type === 'call' ? 'コール' : 'プット';
-        const delta  = center - lastCenter;
-
-        let s1, s2, s3;
-        if (type === 'call') { s1 = center - width; s2 = center; s3 = center + width; }
-        else                 { s1 = center + width; s2 = center; s3 = center - width; }
-
-        for (let i = 0; i < 3; i++) {
-            document.getElementById(`a${i}`).checked = true;
-            document.getElementById(`a${i}`).closest('tr').classList.remove('inactive');
-        }
-
-        document.getElementById('bs0').value = '買';  document.getElementById('cp0').value = cpStr; document.getElementById('k0').value = s1; document.getElementById('q0').value = 1;
-        document.getElementById('bs1').value = '売';  document.getElementById('cp1').value = cpStr; document.getElementById('k1').value = s2; document.getElementById('q1').value = 2;
-        document.getElementById('bs2').value = '買';  document.getElementById('cp2').value = cpStr; document.getElementById('k2').value = s3; document.getElementById('q2').value = 1;
-
-        if (document.getElementById('a3').checked && delta !== 0) {
-            let k3 = parseFloat(document.getElementById('k3').value) || 0;
-            document.getElementById('k3').value = k3 + delta;
-        }
-        lastCenter = center;
-        updateChart(true);
-    }
-
-    function calculatePayoff(price, leg) {
-        if (leg.cp === '先物') {
-            const pnl = (price - leg.strike) * leg.qty * 100;
-            return leg.bs === '買' ? pnl : -pnl;
-        } else {
-            const intrinsic = leg.cp === 'コール'
-                ? Math.max(0, price - leg.strike)
-                : Math.max(0, leg.strike - price);
-            return leg.bs === '買'
-                ? (intrinsic - leg.premium) * leg.qty * 100
-                : (leg.premium - intrinsic) * leg.qty * 100;
-        }
-    }
-
-    function updateChart(isReset = false) {
-        const legs = [];
-        let minS = Infinity, maxS = -Infinity, allChecked = true;
-
-        for (let i = 0; i < 4; i++) {
-            const cb = document.getElementById(`a${i}`);
-            if (cb && !cb.checked) allChecked = false;
-            if (cb && cb.checked) {
-                const s = parseFloat(document.getElementById(`k${i}`).value) || 0;
-                legs.push({
-                    bs:      document.getElementById(`bs${i}`).value,
-                    cp:      document.getElementById(`cp${i}`).value,
-                    strike:  s,
-                    premium: parseFloat(document.getElementById(`p${i}`).value) || 0,
-                    qty:     parseFloat(document.getElementById(`q${i}`).value) || 0
-                });
-                if (s < minS) minS = s;
-                if (s > maxS) maxS = s;
-            }
-        }
-
-        let centerPrice = parseFloat(document.getElementById('presetCenter').value) || 53000;
-        if (legs.length === 0) { minS = centerPrice - 1000; maxS = centerPrice + 1000; }
-
-        const masterCheck = document.getElementById('masterCheck');
-        if (masterCheck) masterCheck.checked = allChecked;
-
-        let calcMin = Math.min(minS - 15000, centerPrice - 15000);
-        let calcMax = Math.max(maxS + 15000, centerPrice + 15000);
-
-        const prices = [], profits = [];
-        let maxP = -Infinity, maxL = Infinity;
-
-        for (let x = calcMin; x <= calcMax; x += 100) {
-            let total = 0;
-            legs.forEach(leg => total += calculatePayoff(x, leg));
-            prices.push(x); profits.push(total);
-            if (total > maxP) maxP = total;
-            if (total < maxL) maxL = total;
-        }
-
-        document.getElementById('maxProfit').innerText = maxP === -Infinity ? '0' : maxP.toLocaleString();
-        document.getElementById('maxLoss').innerText   = maxL === Infinity  ? '0' : maxL.toLocaleString();
-
-        const ctx = document.getElementById('payoffChart').getContext('2d');
-
-        if (chartInstance && !isReset) {
-            chartInstance.data.labels = prices;
-            chartInstance.data.datasets[0].data = profits;
-            chartInstance.update('none');
-        } else {
-            if (chartInstance) chartInstance.destroy();
-
-            let viewMin = minS - 2000;
-            let viewMax = maxS + 2000;
-
-            chartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: prices,
-                    datasets: [{
-                        data: profits,
-                        borderColor: '#00e5a0',
-                        backgroundColor: (context) => {
-                            const chart = context.chart;
-                            const { ctx: c, chartArea } = chart;
-                            if (!chartArea) return 'transparent';
-                            const gradient = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-                            gradient.addColorStop(0, 'rgba(0,229,160,0.25)');
-                            gradient.addColorStop(0.5, 'rgba(0,229,160,0.05)');
-                            gradient.addColorStop(1, 'rgba(77,159,255,0.15)');
-                            return gradient;
-                        },
-                        borderWidth: 2,
-                        fill: true,
-                        pointRadius: 0,
-                        tension: 0.1
-                    }]
-                },
-                options: {
-                    layout: { padding: { bottom: 10 } },
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: 'rgba(22,25,33,0.95)',
-                            borderColor: '#2a2f3f',
-                            borderWidth: 1,
-                            titleColor: '#7a8099',
-                            bodyColor: '#e8ecf4',
-                            titleFont: { size: 12, family: 'Noto Sans JP' },
-                            bodyFont:  { size: 15, weight: 'bold', family: 'JetBrains Mono' },
-                            displayColors: false,
-                            padding: 12,
-                            callbacks: {
-                                title: (items) => '日経平均: ' + Number(items[0].label).toLocaleString() + ' 円',
-                                label: (context) => {
-                                    const val = context.parsed.y;
-                                    const sign = val > 0 ? '+' : '';
-                                    return '損益: ' + sign + val.toLocaleString() + ' 円';
-                                }
-                            }
-                        },
-                        zoom: {
-                            pan:  { enabled: true, mode: 'x' },
-                            zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            min: viewMin,
-                            max: viewMax,
-                            ticks: {
-                                color: '#7a8099',
-                                font: { size: 10, family: 'JetBrains Mono' },
-                                maxTicksLimit: 6
-                            },
-                            grid: { color: '#1e2230' }
-                        },
-                        y: {
-                            ticks: {
-                                color: '#7a8099',
-                                font: { size: 10, family: 'JetBrains Mono' },
-                                callback: (v) => v >= 1000 || v <= -1000
-                                    ? (v/1000).toFixed(0) + 'k'
-                                    : v
-                            },
-                            grid: { color: '#1e2230' }
-                        }
-                    }
-                }
-            });
-        }
-        saveState();
-    }
-
-    loadState();
+    renderTable(set.legs);
     updateChart(true);
-</script>
+}
 
+function saveSetName() {
+    const name = document.getElementById('setNameInput').value.trim();
+    if (!name) return;
+    const sets = loadAllSets();
+    sets[currentSet] = getCurrentSetData();
+    sets[currentSet].name = name;
+    persistSets(sets);
+    renderTabs();
+    showToast(`✅ 「${name}」に変更しました`);
+}
+
+function renderTable(legs) {
+    const tbody = document.getElementById('legsBody');
+    tbody.innerHTML = '';
+    legs.forEach((leg, i) => {
+        const tr = document.createElement('tr');
+        if (!leg.active) tr.classList.add('inactive');
+        tr.innerHTML = `
+            <td><input type="checkbox" id="a${i}" ${leg.active?'checked':''} onchange="onCheck(${i})"></td>
+            <td><select id="bs${i}" onchange="updateChart()"><option value="買" ${leg.bs==='買'?'selected':''}>買</option><option value="売" ${leg.bs==='売'?'selected':''}>売</option></select></td>
+            <td><select id="cp${i}" onchange="updateChart()"><option value="コール" ${leg.cp==='コール'?'selected':''}>C</option><option value="プット" ${leg.cp==='プット'?'selected':''}>P</option><option value="先物" ${leg.cp==='先物'?'selected':''}>先物</option></select></td>
+            <td><input type="number" id="k${i}" value="${leg.strike}" step="125" oninput="updateChartDebounced()"></td>
+            <td><input type="number" id="p${i}" value="${leg.premium}" step="0.5" oninput="updateChartDebounced()"></td>
+            <td><input type="number" id="q${i}" value="${leg.qty}" min="0.1" step="0.1" oninput="updateChartDebounced()"></td>`;
+        tbody.appendChild(tr);
+    });
+}
+
+function onCheck(i) {
+    document.getElementById(`a${i}`).closest('tr').classList.toggle('inactive', !document.getElementById(`a${i}`).checked);
+    updateChart();
+}
+function toggleAll(chk) {
+    for (let i=0;i<4;i++) { document.getElementById(`a${i}`).checked=chk; document.getElementById(`a${i}`).closest('tr').classList.toggle('inactive',!chk); }
+    updateChart();
+}
+function batchUpdate(el, type) {
+    if (!el.value) return;
+    for (let i=0;i<4;i++) document.getElementById(`${type}${i}`).value=el.value;
+    el.selectedIndex=0; updateChart();
+}
+
+function applyPreset() {
+    const type=document.getElementById('presetType').value;
+    const center=parseFloat(document.getElementById('presetCenter').value)||0;
+    const width=parseFloat(document.getElementById('presetWidth').value)||0;
+    const cpStr=type==='call'?'コール':'プット';
+    const delta=center-lastCenter;
+    let s1,s2,s3;
+    if(type==='call'){s1=center-width;s2=center;s3=center+width;}
+    else{s1=center+width;s2=center;s3=center-width;}
+    for(let i=0;i<3;i++){document.getElementById(`a${i}`).checked=true;document.getElementById(`a${i}`).closest('tr').classList.remove('inactive');}
+    document.getElementById('bs0').value='買';document.getElementById('cp0').value=cpStr;document.getElementById('k0').value=s1;document.getElementById('q0').value=1;
+    document.getElementById('bs1').value='売';document.getElementById('cp1').value=cpStr;document.getElementById('k1').value=s2;document.getElementById('q1').value=2;
+    document.getElementById('bs2').value='買';document.getElementById('cp2').value=cpStr;document.getElementById('k2').value=s3;document.getElementById('q2').value=1;
+    if(document.getElementById('a3').checked&&delta!==0){document.getElementById('k3').value=(parseFloat(document.getElementById('k3').value)||0)+delta;}
+    lastCenter=center; updateChart(true);
+}
+
+function calculatePayoff(price, leg) {
+    if(leg.cp==='先物'){const pnl=(price-leg.strike)*leg.qty*100;return leg.bs==='買'?pnl:-pnl;}
+    const intrinsic=leg.cp==='コール'?Math.max(0,price-leg.strike):Math.max(0,leg.strike-price);
+    return leg.bs==='買'?(intrinsic-leg.premium)*leg.qty*100:(leg.premium-intrinsic)*leg.qty*100;
+}
+
+function updateChartDebounced() {
+    clearTimeout(chartTimer);
+    chartTimer = setTimeout(() => updateChart(false), 120);
+}
+
+function updateChart(isReset=false) {
+    const legs=[]; let minS=Infinity,maxS=-Infinity,allChecked=true;
+    for(let i=0;i<4;i++){
+        const cb=document.getElementById(`a${i}`);
+        if(cb&&!cb.checked)allChecked=false;
+        if(cb&&cb.checked){
+            const s=parseFloat(document.getElementById(`k${i}`).value)||0;
+            legs.push({bs:document.getElementById(`bs${i}`).value,cp:document.getElementById(`cp${i}`).value,strike:s,premium:parseFloat(document.getElementById(`p${i}`).value)||0,qty:parseFloat(document.getElementById(`q${i}`).value)||0});
+            if(s<minS)minS=s; if(s>maxS)maxS=s;
+        }
+    }
+    const cp=parseFloat(document.getElementById('presetCenter').value)||53000;
+    if(legs.length===0){minS=cp-1000;maxS=cp+1000;}
+    const mc=document.getElementById('masterCheck'); if(mc)mc.checked=allChecked;
+    const calcMin=Math.min(minS-15000,cp-15000), calcMax=Math.max(maxS+15000,cp+15000);
+    const prices=[],profits=[]; let maxP=-Infinity,maxL=Infinity;
+    for(let x=calcMin;x<=calcMax;x+=100){let t=0;legs.forEach(l=>t+=calculatePayoff(x,l));prices.push(x);profits.push(t);if(t>maxP)maxP=t;if(t<maxL)maxL=t;}
+    document.getElementById('maxProfit').innerText=maxP===-Infinity?'0':maxP.toLocaleString();
+    document.getElementById('maxLoss').innerText=maxL===Infinity?'0':maxL.toLocaleString();
+    const ctx=document.getElementById('payoffChart').getContext('2d');
+    if(chartInstance&&!isReset){chartInstance.data.labels=prices;chartInstance.data.datasets[0].data=profits;chartInstance.update('none');}
+    else{
+        if(chartInstance)chartInstance.destroy();
+        chartInstance=new Chart(ctx,{type:'line',data:{labels:prices,datasets:[{data:profits,borderColor:'#00e5a0',backgroundColor:(context)=>{const{ctx:c,chartArea}=context.chart;if(!chartArea)return'transparent';const g=c.createLinearGradient(0,chartArea.top,0,chartArea.bottom);g.addColorStop(0,'rgba(0,229,160,0.25)');g.addColorStop(0.5,'rgba(0,229,160,0.05)');g.addColorStop(1,'rgba(77,159,255,0.15)');return g;},borderWidth:2,fill:true,pointRadius:0,tension:0.1}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(22,25,33,0.95)',borderColor:'#2a2f3f',borderWidth:1,titleColor:'#7a8099',bodyColor:'#e8ecf4',titleFont:{size:12,family:'Noto Sans JP'},bodyFont:{size:15,weight:'bold',family:'JetBrains Mono'},displayColors:false,padding:12,callbacks:{title:(items)=>'日経平均: '+Number(items[0].label).toLocaleString()+' 円',label:(ctx)=>{const v=ctx.parsed.y;return'損益: '+(v>0?'+':'')+v.toLocaleString()+' 円';}}},zoom:{pan:{enabled:true,mode:'x'},zoom:{wheel:{enabled:true},pinch:{enabled:true},mode:'x'}}},scales:{x:{min:minS-2000,max:maxS+2000,ticks:{color:'#7a8099',font:{size:10,family:'JetBrains Mono'},maxTicksLimit:6},grid:{color:'#1e2230'}},y:{ticks:{color:'#7a8099',font:{size:10,family:'JetBrains Mono'},callback:(v)=>v>=1000||v<=-1000?(v/1000).toFixed(0)+'k':v},grid:{color:'#1e2230'}}}}});
+    }
+    // 保存
+    const sets=loadAllSets();
+    sets[currentSet]=getCurrentSetData();
+    persistSets(sets);
+}
+
+function downloadApp() {
+    const html=document.documentElement.outerHTML;
+    const blob=new Blob([html],{type:'text/html'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='225シミュレーター_V19.html';
+    a.click();
+    showToast('💾 PCに保存しました！');
+}
+
+function exportToUrl() {
+    const sets=loadAllSets();
+    sets[currentSet]=getCurrentSetData();
+    persistSets(sets);
+    const b64=btoa(encodeURIComponent(JSON.stringify(sets)));
+    const baseUrl=window.location.href.split('?')[0];
+    const newUrl=baseUrl+'?d='+b64;
+    try{window.history.replaceState({path:newUrl},'',newUrl);}catch(e){}
+    document.getElementById('generatedUrl').value=newUrl;
+    document.getElementById('urlOutputArea').style.display='block';
+}
+
+function copyUrl() {
+    const urlInput=document.getElementById('generatedUrl');
+    urlInput.focus();urlInput.select();urlInput.setSelectionRange(0,99999);
+    try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(urlInput.value).then(()=>showToast('✅ コピーしました！')).catch(()=>{document.execCommand('copy');showToast('✅ コピーしました！');});}else{document.execCommand('copy');showToast('✅ コピーしました！');}}catch(e){showToast('手動でコピーしてください');}
+}
+
+function init() {
+    const urlParams=new URLSearchParams(window.location.search);
+    const dataParam=urlParams.get('d');
+    if(dataParam){try{const decoded=decodeURIComponent(atob(dataParam));localStorage.setItem(STORAGE_KEY,decoded);}catch(e){}}
+    const sets=loadAllSets();
+    renderTabs();
+    loadSet(sets[currentSet]);
+}
+
+init();
+</script>
 </body>
 </html>
